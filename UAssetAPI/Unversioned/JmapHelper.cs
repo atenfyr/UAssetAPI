@@ -648,7 +648,7 @@ namespace UAssetAPI.Unversioned
             }
 
             // if this has a cdo, then populate this from cdo if it exists
-            if (objectBase is JmapClass jclass && templateSchema.Parent != null && templateSchema.Parent.Schemas.TryGetValue(jclass.ClassDefaultObject, out UsmapSchema cdo))
+            if (objectBase is JmapClass jclass && jclass.ClassDefaultObject != null && templateSchema.Parent != null && templateSchema.Parent.Schemas.TryGetValue(jclass.ClassDefaultObject, out UsmapSchema cdo))
             {
                 if (cdo != templateSchema)
                 {
