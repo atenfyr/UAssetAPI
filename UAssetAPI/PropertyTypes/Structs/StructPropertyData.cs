@@ -88,6 +88,24 @@ public class StructPropertyData : PropertyData<List<PropertyData>>
     private static readonly FString CurrentPropertyType = new FString("StructProperty");
     public override FString PropertyType => CurrentPropertyType;
 
+    private static bool UsesReflectedNetVectorSerialization(UAsset asset, string structType)
+    {
+        // UE5 net-quantized vectors customize network serialization, not package
+        // serialization. Their reflected FVector members include property headers.
+        return asset.ObjectVersionUE5 >= ObjectVersionUE5.LARGE_WORLD_COORDINATES &&
+            structType is "Vector_NetQuantize" or "Vector_NetQuantizeNormal" or
+                "Vector_NetQuantize10" or "Vector_NetQuantize100";
+    }
+
+    public override bool CanBeZero(UAsset asset)
+    {
+        // An outer unversioned zero mask supplies the entire struct without a
+        // payload. Do not replace that with a nonzero inner property header.
+        if (IsZero && UsesReflectedNetVectorSerialization(asset, StructType?.Value?.Value) &&
+            (Value == null || Value.Count == 0)) return true;
+        return base.CanBeZero(asset);
+    }
+
     private void ReadOnce(AssetBinaryReader reader, Type T, long offset, long leng1)
     {
         if (Activator.CreateInstance(T, Name) is not PropertyData data) return;
@@ -145,6 +163,8 @@ public class StructPropertyData : PropertyData<List<PropertyData>>
         string structTypeVal = StructType?.Value?.Value;
         if (structTypeVal != null) MainSerializer.PropertyTypeRegistry.TryGetValue(structTypeVal, out targetEntry);
         bool hasCustomStructSerialization = targetEntry != null && targetEntry.HasCustomStructSerialization && serializationContext != PropertySerializationContext.StructFallback;
+
+        if (UsesReflectedNetVectorSerialization(reader.Asset, structTypeVal)) hasCustomStructSerialization = false;
 
         if (structTypeVal == "FloatRange")
         {
@@ -228,6 +248,8 @@ public class StructPropertyData : PropertyData<List<PropertyData>>
         string structTypeVal = StructType?.Value?.Value;
         if (structTypeVal != null) MainSerializer.PropertyTypeRegistry.TryGetValue(structTypeVal, out targetEntry);
         bool hasCustomStructSerialization = targetEntry != null && targetEntry.HasCustomStructSerialization && serializationContext != PropertySerializationContext.StructFallback;
+
+        if (UsesReflectedNetVectorSerialization(Asset, structTypeVal)) hasCustomStructSerialization = false;
 
         if (structTypeVal == "FloatRange") hasCustomStructSerialization = Value.Count == 1 && Value[0] is FloatRangePropertyData;
         if (structTypeVal == "RichCurveKey" && Asset.ObjectVersion < ObjectVersion.VER_UE4_SERIALIZE_RICH_CURVE_KEY) hasCustomStructSerialization = false;
