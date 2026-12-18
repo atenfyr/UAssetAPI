@@ -1207,9 +1207,10 @@ namespace UAssetAPI.Unversioned
                     }
                 }
 
+                // Extensions use file indices even when two packages share a short name.
+                enumIndexMap[i] = newEnum;
                 if (!EnumMap.ContainsKey(enumName))
                 {
-                    enumIndexMap[i] = newEnum;
                     EnumMap[enumName] = newEnum;
                 }
             }
@@ -1219,17 +1220,21 @@ namespace UAssetAPI.Unversioned
             Schemas = new ConcurrentDictionary<string, UsmapSchema>(AreFNamesCaseInsensitive ? StringComparer.InvariantCultureIgnoreCase : StringComparer.InvariantCulture);
             int numSchema = reader.ReadInt32();
             UsmapSchema[] schemaIndexMap = new UsmapSchema[numSchema];
+            // EATR follows declaration order, before static arrays expand into slots.
+            var propertySlots = new (ushort Start, byte Count)[numSchema][];
             for (int i = 0; i < numSchema; i++)
             {
                 string schemaName = reader.ReadName();
                 string schemaSuperName = reader.ReadName();
                 ushort numProps = reader.ReadUInt16();
                 ushort serializablePropCount = reader.ReadUInt16();
+                propertySlots[i] = new (ushort, byte)[serializablePropCount];
                 ConcurrentDictionary<int, UsmapProperty> props = new ConcurrentDictionary<int, UsmapProperty>();
                 for (int j = 0; j < serializablePropCount; j++)
                 {
                     ushort SchemaIdx = reader.ReadUInt16();
                     byte ArraySize = reader.ReadByte();
+                    propertySlots[i][j] = (SchemaIdx, ArraySize);
                     string Name = reader.ReadName();
 
                     var currProp = new UsmapProperty(Name, SchemaIdx, 0, ArraySize, null);
@@ -1267,7 +1272,10 @@ namespace UAssetAPI.Unversioned
                         int ppthNumEnums = reader.ReadInt32();
                         for (int i = 0; i < ppthNumEnums; i++)
                         {
-                            enumIndexMap[i].ModulePath = reader.ReadName();
+                            var entry = enumIndexMap[i];
+                            entry.ModulePath = reader.ReadName();
+                            if (!string.IsNullOrEmpty(entry.ModulePath))
+                                EnumMap[entry.ModulePath + "." + entry.Name] = entry;
                         }
                         int ppthNumSchemas = reader.ReadInt32();
                         for (int i = 0; i < ppthNumSchemas; i++)
@@ -1296,7 +1304,10 @@ namespace UAssetAPI.Unversioned
                             for (int j = 0; j < eatrNumProps; j++)
                             {
                                 var flgs = (EPropertyFlags)reader.ReadUInt64();
-                                if (j < schemaIndexMap[i].Properties.Count) schemaIndexMap[i].Properties[j].PropertyFlags = flgs;
+                                if (j >= propertySlots[i].Length) continue;
+                                var slots = propertySlots[i][j];
+                                for (int k = 0; k < slots.Count; k++)
+                                    schemaIndexMap[i].Properties[slots.Start + k].PropertyFlags = flgs;
                             }
                         }
 
