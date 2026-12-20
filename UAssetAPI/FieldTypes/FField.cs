@@ -21,7 +21,7 @@ namespace UAssetAPI.FieldTypes
         public virtual void Read(AssetBinaryReader reader)
         {
             Name = reader.ReadFName();
-            Flags = (EObjectFlags)reader.ReadUInt32();
+            if (!reader.Asset.IsFilterEditorOnly || reader.Asset.GetEngineVersion() < EngineVersion.VER_UE5_8) Flags = (EObjectFlags)reader.ReadUInt32();
 
             if (!reader.Asset.IsFilterEditorOnly && !reader.Asset.PackageFlags.HasFlag(EPackageFlags.PKG_Cooked))
             {
@@ -36,7 +36,7 @@ namespace UAssetAPI.FieldTypes
         public virtual void Write(AssetBinaryWriter writer)
         {
             writer.Write(Name);
-            writer.Write((uint)Flags);
+            if (!writer.Asset.IsFilterEditorOnly || writer.Asset.GetEngineVersion() < EngineVersion.VER_UE5_8) writer.Write((uint)Flags);
 
             if (!writer.Asset.IsFilterEditorOnly && !writer.Asset.PackageFlags.HasFlag(EPackageFlags.PKG_Cooked))
             {

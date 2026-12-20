@@ -910,6 +910,8 @@ namespace UAssetAPI
                 }
             }
 
+            // Enum.GetNames orders by unsigned value, so an entry valued -1 comes last; take the highest value instead
+            int res = -1;
             for (int i = allVals.Length - 1; i >= 0; i--)
             {
                 string val = allVals[i];
@@ -927,9 +929,9 @@ namespace UAssetAPI
                     cachedCustomVersionReflectionData[cacheKey] = attributeIntroducedVersion;
                 }
 
-                if (attributeIntroducedVersion != EngineVersion.UNKNOWN && chosenVersion >= attributeIntroducedVersion) return i;
+                if (attributeIntroducedVersion != EngineVersion.UNKNOWN && chosenVersion >= attributeIntroducedVersion) res = Math.Max(res, (int)Enum.Parse(typ, val));
             }
-            return -1;
+            return res;
         }
 
         /// <summary>
