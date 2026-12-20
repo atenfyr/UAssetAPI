@@ -15,6 +15,19 @@ namespace UAssetAPI.Kismet.Bytecode
         public EBlueprintTextLiteralType TextLiteralType;
 
         /// <summary>
+        /// The order the types are serialized in from 5.8 on, which put LocalizedTextWithNotes after LocalizedText.
+        /// </summary>
+        private static readonly EBlueprintTextLiteralType[] SerializedOrderWithNotes =
+        [
+            EBlueprintTextLiteralType.Empty,
+            EBlueprintTextLiteralType.LocalizedText,
+            EBlueprintTextLiteralType.LocalizedTextWithNotes,
+            EBlueprintTextLiteralType.InvariantText,
+            EBlueprintTextLiteralType.LiteralString,
+            EBlueprintTextLiteralType.StringTableEntry,
+        ];
+
+        /// <summary>
         /// Source of this text if it is localized text. Used when <see cref="TextLiteralType"/> is <see cref="EBlueprintTextLiteralType.InvariantText"/>.
         /// </summary>
         [JsonProperty]
@@ -31,6 +44,12 @@ namespace UAssetAPI.Kismet.Bytecode
         /// </summary>
         [JsonProperty]
         public KismetExpression LocalizedNamespace;
+
+        /// <summary>
+        /// Developer notes of this text if it is localized text. Used when <see cref="TextLiteralType"/> is <see cref="EBlueprintTextLiteralType.LocalizedTextWithNotes"/>.
+        /// </summary>
+        [JsonProperty]
+        public KismetExpression LocalizedDevNotes;
 
         /// <summary>
         /// Value of this text if it is an invariant string literal. Used when <see cref="TextLiteralType"/> is <see cref="EBlueprintTextLiteralType.InvariantText"/>.
@@ -68,15 +87,19 @@ namespace UAssetAPI.Kismet.Bytecode
         /// <param name="reader">The BinaryReader to read from.</param>
         public virtual void Read(AssetBinaryReader reader)
         {
-            TextLiteralType = (EBlueprintTextLiteralType)reader.ReadByte();
+            byte serializedType = reader.ReadByte();
+            bool hasNotesType = reader.Asset.GetEngineVersion() >= EngineVersion.VER_UE5_8;
+            TextLiteralType = hasNotesType && serializedType < SerializedOrderWithNotes.Length ? SerializedOrderWithNotes[serializedType] : (EBlueprintTextLiteralType)serializedType;
             switch (TextLiteralType)
             {
                 case EBlueprintTextLiteralType.Empty:
                     break;
                 case EBlueprintTextLiteralType.LocalizedText:
+                case EBlueprintTextLiteralType.LocalizedTextWithNotes:
                     LocalizedSource = ExpressionSerializer.ReadExpression(reader);
                     LocalizedKey = ExpressionSerializer.ReadExpression(reader);
                     LocalizedNamespace = ExpressionSerializer.ReadExpression(reader);
+                    if (TextLiteralType == EBlueprintTextLiteralType.LocalizedTextWithNotes) LocalizedDevNotes = ExpressionSerializer.ReadExpression(reader);
                     break;
                 case EBlueprintTextLiteralType.InvariantText: // IsCultureInvariant
                     InvariantLiteralString = ExpressionSerializer.ReadExpression(reader);
@@ -103,15 +126,19 @@ namespace UAssetAPI.Kismet.Bytecode
         public virtual int Write(AssetBinaryWriter writer)
         {
             int offset = 0;
-            writer.Write((byte)TextLiteralType); offset += sizeof(byte);
+            bool hasNotesType = writer.Asset.GetEngineVersion() >= EngineVersion.VER_UE5_8;
+            byte serializedType = hasNotesType ? (byte)Array.IndexOf(SerializedOrderWithNotes, TextLiteralType) : (byte)TextLiteralType;
+            writer.Write(serializedType); offset += sizeof(byte);
             switch (TextLiteralType)
             {
                 case EBlueprintTextLiteralType.Empty:
                     break;
                 case EBlueprintTextLiteralType.LocalizedText:
+                case EBlueprintTextLiteralType.LocalizedTextWithNotes:
                     offset += ExpressionSerializer.WriteExpression(LocalizedSource, writer);
                     offset += ExpressionSerializer.WriteExpression(LocalizedKey, writer);
                     offset += ExpressionSerializer.WriteExpression(LocalizedNamespace, writer);
+                    if (TextLiteralType == EBlueprintTextLiteralType.LocalizedTextWithNotes) offset += ExpressionSerializer.WriteExpression(LocalizedDevNotes, writer);
                     break;
                 case EBlueprintTextLiteralType.InvariantText: // IsCultureInvariant
                     offset += ExpressionSerializer.WriteExpression(InvariantLiteralString, writer);

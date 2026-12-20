@@ -989,6 +989,15 @@ namespace UAssetAPI.Kismet
                                     jexp.Add("LocalizationNamespace", ReadString(exp.Value.LocalizedNamespace, ref index));
                                     break;
                                 }
+                            case EBlueprintTextLiteralType.LocalizedTextWithNotes:
+                                {
+                                    jexp.Add("TextLiteralType", "LocalizedTextWithNotes");
+                                    jexp.Add("SourceString", ReadString(exp.Value.LocalizedSource, ref index));
+                                    jexp.Add("LocalizationKey", ReadString(exp.Value.LocalizedKey, ref index));
+                                    jexp.Add("LocalizationNamespace", ReadString(exp.Value.LocalizedNamespace, ref index));
+                                    jexp.Add("DevNotes", ReadString(exp.Value.LocalizedDevNotes, ref index));
+                                    break;
+                                }
                             case EBlueprintTextLiteralType.InvariantText:
                                 {
                                     jexp.Add("TextLiteralType", "InvariantText");

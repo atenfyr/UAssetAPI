@@ -48,9 +48,11 @@ namespace UAssetAPI.Kismet.Bytecode.Expressions
                 case EBlueprintTextLiteralType.Empty:
                     break;
                 case EBlueprintTextLiteralType.LocalizedText:
+                case EBlueprintTextLiteralType.LocalizedTextWithNotes:
                     Value.LocalizedSource.Visit(asset, ref offset, visitor);
                     Value.LocalizedKey.Visit(asset, ref offset, visitor);
                     Value.LocalizedNamespace.Visit(asset, ref offset, visitor);
+                    if (Value.TextLiteralType == EBlueprintTextLiteralType.LocalizedTextWithNotes) Value.LocalizedDevNotes.Visit(asset, ref offset, visitor);
                     break;
                 case EBlueprintTextLiteralType.InvariantText:
                     Value.InvariantLiteralString.Visit(asset, ref offset, visitor);

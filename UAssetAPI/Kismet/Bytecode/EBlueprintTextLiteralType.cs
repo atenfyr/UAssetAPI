@@ -24,6 +24,10 @@ namespace UAssetAPI.Kismet.Bytecode
         /// <summary>
         /// Text is from a string table. The bytecode will contain an object pointer (not used) and two strings - the table ID, and key - and should be found via FText::FromStringTable
         /// </summary>
-        StringTableEntry
+        StringTableEntry,
+        /// <summary>
+        /// Text is localized. The bytecode will contain four strings - source, key, namespace, and devnotes - and should be loaded via FInternationalization. Added in 5.8, where it is serialized as 2 and the values after it are one higher.
+        /// </summary>
+        LocalizedTextWithNotes
     }
 }
