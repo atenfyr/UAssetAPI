@@ -1000,59 +1000,81 @@ namespace UAssetAPI
                 }
 
                 FName exportClassTypeName = Exports[i].GetExportClassType();
-                string exportClassType = exportClassTypeName.Value.Value;
-                switch (exportClassType)
+                string exportClassTypeMain = exportClassTypeName.Value.Value;
+                IList<string> exportClassAncestors = null;
+                try
                 {
-                    case "Level":
-                        Exports[i] = Exports[i].ConvertToChildExport<LevelExport>();
-                        break;
-                    case "Enum":
-                    case "UserDefinedEnum":
-                        Exports[i] = Exports[i].ConvertToChildExport<EnumExport>();
-                        break;
-                    case "Function":
-                        Exports[i] = Exports[i].ConvertToChildExport<FunctionExport>();
-                        break;
-                    case "UserDefinedStruct":
-                        Exports[i] = Exports[i].ConvertToChildExport<UserDefinedStructExport>();
-                        break;
-                    case "MetaData":
-                        Exports[i] = Exports[i].ConvertToChildExport<MetaDataExport>();
-                        break;
-                    case "AssetImportData":
-                        Exports[i] = Exports[i].ConvertToChildExport<AssetImportDataExport>();
-                        break;
-                    default:
-                        if (exportClassType.EndsWith("DataTable"))
-                        {
-                            Exports[i] = Exports[i].ConvertToChildExport<DataTableExport>();
-                        }
-                        else if (exportClassType.EndsWith("StringTable"))
-                        {
-                            Exports[i] = Exports[i].ConvertToChildExport<StringTableExport>();
-                        }
-                        else if (exportClassType.EndsWith("BlueprintGeneratedClass"))
-                        {
-                            Exports[i] = Exports[i].ConvertToChildExport<ClassExport>();
-                        }
-                        else if (exportClassType == "ScriptStruct")
-                        {
-                            Exports[i] = Exports[i].ConvertToChildExport<StructExport>();
-                        }
-                        else if (exportClassType == "SplineComponent")
-                        {
-                            Exports[i] = Exports[i].ConvertToChildExport<SceneComponentExport>();
-                        }
-                        else if (MainSerializer.PropertyTypeRegistry.ContainsKey(exportClassType) || MainSerializer.AdditionalPropertyRegistry.Contains(exportClassType))
-                        {
-                            Exports[i] = Exports[i].ConvertToChildExport<PropertyExport>();
-                        }
-                        else
-                        {
-                            Exports[i] = Exports[i].ConvertToChildExport<NormalExport>();
-                        }
-                        break;
+                    exportClassAncestors = Mappings?.GetAllSchemaAncestors(exportClassTypeMain, null, this);
                 }
+                catch (Exception ex)
+                {
+                    exportClassAncestors = null;
+#if DEBUGVERBOSE
+                    Console.WriteLine("\nFailed to parse schema ancestors for " + exportClassTypeMain + ": " + ex.ToString());
+#endif
+                }
+                if (exportClassAncestors == null) exportClassAncestors = new List<string>() { exportClassTypeMain };
+
+                bool foundChildExportType = false;
+                foreach (string exportClassType in exportClassAncestors)
+                {
+                    foundChildExportType = true;
+                    switch (exportClassType)
+                    {
+                        case "Level":
+                            Exports[i] = Exports[i].ConvertToChildExport<LevelExport>();
+                            break;
+                        case "Enum":
+                        case "UserDefinedEnum":
+                            Exports[i] = Exports[i].ConvertToChildExport<EnumExport>();
+                            break;
+                        case "Function":
+                            Exports[i] = Exports[i].ConvertToChildExport<FunctionExport>();
+                            break;
+                        case "UserDefinedStruct":
+                            Exports[i] = Exports[i].ConvertToChildExport<UserDefinedStructExport>();
+                            break;
+                        case "MetaData":
+                            Exports[i] = Exports[i].ConvertToChildExport<MetaDataExport>();
+                            break;
+                        case "AssetImportData":
+                            Exports[i] = Exports[i].ConvertToChildExport<AssetImportDataExport>();
+                            break;
+                        default:
+                            if (exportClassType.EndsWith("DataTable"))
+                            {
+                                Exports[i] = Exports[i].ConvertToChildExport<DataTableExport>();
+                            }
+                            else if (exportClassType.EndsWith("StringTable"))
+                            {
+                                Exports[i] = Exports[i].ConvertToChildExport<StringTableExport>();
+                            }
+                            else if (exportClassType.EndsWith("BlueprintGeneratedClass"))
+                            {
+                                Exports[i] = Exports[i].ConvertToChildExport<ClassExport>();
+                            }
+                            else if (exportClassType == "ScriptStruct")
+                            {
+                                Exports[i] = Exports[i].ConvertToChildExport<StructExport>();
+                            }
+                            else if (exportClassType == "SplineComponent")
+                            {
+                                Exports[i] = Exports[i].ConvertToChildExport<SceneComponentExport>();
+                            }
+                            else if (MainSerializer.PropertyTypeRegistry.ContainsKey(exportClassType) || MainSerializer.AdditionalPropertyRegistry.Contains(exportClassType))
+                            {
+                                Exports[i] = Exports[i].ConvertToChildExport<PropertyExport>();
+                            }
+                            else
+                            {
+                                foundChildExportType = false;
+                            }
+                            break;
+                    }
+                    if (foundChildExportType) break;
+                }
+
+                if (!foundChildExportType) Exports[i] = Exports[i].ConvertToChildExport<NormalExport>();
 
                 if (read) Exports[i].Read(reader, (int)nextStarting);
 

@@ -875,6 +875,26 @@ namespace UAssetAPI.Unversioned
         }
 
         /// <summary>
+        /// Get all ancestor names of a schema.
+        /// </summary>
+        /// <param name="schemaName">The name of the schema of interest.</param>
+        /// <param name="modulePath">Module path of the schema of interest.</param>
+        /// <param name="asset">An asset to also search for schemas within.</param>
+        /// <returns>A list of the schema's ancestors (including the schema itself).</returns>
+        public IList<string> GetAllSchemaAncestors(string schemaName, string modulePath = null, UAsset asset = null)
+        {
+            List<string> res = new List<string>();
+            UsmapSchema relevantSchema = this.GetSchemaFromName(schemaName, asset, modulePath, false);
+            while (schemaName != null && relevantSchema != null)
+            {
+                res.Add(relevantSchema.Name);
+                schemaName = relevantSchema.SuperType;
+                relevantSchema = this.GetSchemaFromName(schemaName, asset, relevantSchema.SuperTypeModulePath, false);
+            }
+            return res;
+        }
+
+        /// <summary>
         /// Retrieve all the properties that a particular schema can reference.
         /// </summary>
         /// <param name="schemaName">The name of the schema of interest.</param>
