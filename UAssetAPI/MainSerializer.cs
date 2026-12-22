@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
@@ -42,7 +43,7 @@ namespace UAssetAPI
 #if DEBUGVERBOSE
         private static PropertyData lastType;
 #endif
-        internal static readonly string[] AdditionalPropertyRegistry = ["ClassProperty", "SoftClassProperty", "AssetClassProperty"];
+        internal static readonly ImmutableArray<string> AdditionalPropertyRegistry = ["ClassProperty", "SoftClassProperty", "AssetClassProperty"];
         internal static readonly long MaxSerializedArrayLength = 1024 * 1024;
 
         private static IDictionary<string, RegistryEntry> _propertyTypeRegistry;

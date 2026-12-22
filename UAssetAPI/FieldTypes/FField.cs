@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using UAssetAPI.JSON;
 using UAssetAPI.UnrealTypes;
 using UAssetAPI.Unversioned;
@@ -90,7 +91,7 @@ namespace UAssetAPI.FieldTypes
             { "MulticastInlineDelegateProperty", UsmapPropertyType.MulticastDelegateProperty },
             { "ClassProperty", UsmapPropertyType.ObjectProperty },
             { "SoftClassProperty", UsmapPropertyType.SoftObjectProperty }
-        };
+        }.ToImmutableDictionary();
 
         public UsmapPropertyType GetUsmapPropertyType()
         {

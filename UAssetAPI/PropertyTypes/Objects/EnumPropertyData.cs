@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using UAssetAPI.UnrealTypes;
 using UAssetAPI.Unversioned;
@@ -24,7 +24,7 @@ public class EnumPropertyData : PropertyData<FName>
 
     public EnumPropertyData() { }
 
-    private static readonly List<string> ValidEnumInnerTypeList = ["ByteProperty", "UInt16Property", "UInt32Property", "Int8Property", "Int16Property", "IntProperty", "Int64Property"];
+    private static readonly ImmutableList<string> ValidEnumInnerTypeList = ["ByteProperty", "UInt16Property", "UInt32Property", "Int8Property", "Int16Property", "IntProperty", "Int64Property"];
 
     private static readonly FString CurrentPropertyType = new FString("EnumProperty");
     public override FString PropertyType { get { return CurrentPropertyType; } }
