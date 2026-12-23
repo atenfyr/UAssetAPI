@@ -680,6 +680,16 @@ namespace UAssetAPI.Tests
         }
 
         /// <summary>
+        /// In this test, we test several traditional assets specifically from Unreal Engine 5.8 games.
+        /// Binary equality is expected.
+        /// </summary>
+        [TestMethod]
+        public void TestTraditionalUE5_8()
+        {
+            TestSubsection("Noro", TestFolder, "TestUE5_8", EngineVersion.VER_UE5_8, new Usmap(Path.Combine(TestFolder, "TestUE5_8", "Noro", "Noro-Shipping.usmap")));
+        }
+
+        /// <summary>
         /// In this test, we test several editor assets specifically from Unreal Engine 5.7 games.
         /// Binary equality is expected.
         /// </summary>
