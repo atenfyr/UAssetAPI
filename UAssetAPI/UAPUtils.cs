@@ -135,6 +135,14 @@ namespace UAssetAPI
             return t.GetMembers().Where(fld => fld.IsDefined(typeof(DisplayIndexOrderAttribute), true)).OrderBy(fld => ((DisplayIndexOrderAttribute[])fld.GetCustomAttributes(typeof(DisplayIndexOrderAttribute), true))[0].DisplayingIndex).Where(x => x.MemberType == MemberTypes.Field || x.MemberType == MemberTypes.Property).ToArray();
         }
 
+        // BEGIN NON-MIT LICENSED SECTION //
+
+        // THE FOLLOWING METHODS ARE ADAPTED FROM STACK OVERFLOW ANSWERS!
+        // THEY ARE NOT LICENSED UNDER MIT. SEE COMMENTS FOR FURTHER INFORMATION
+
+        // CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/deed.en)
+        // This code is copyrighted by StackOverflow user "EJHewy" https://stackoverflow.com/users/ejhewy
+        // Minor changes were made to this source code from the original. No warranties are given. See the original license text for more information.
         // https://stackoverflow.com/a/33446914
         public static object GetValue(this MemberInfo memberInfo, object forObject)
         {
@@ -148,7 +156,6 @@ namespace UAssetAPI
                     throw new NotImplementedException();
             }
         }
-
         public static void SetValue(this MemberInfo memberInfo, object forObject, object forVal)
         {
             switch (memberInfo.MemberType)
@@ -164,6 +171,7 @@ namespace UAssetAPI
             }
         }
 
+        // END NON-MIT LICENSED SECTION //
 
         public static FString GetImportNameReferenceWithoutZero(int j, UAsset asset)
         {
@@ -176,6 +184,19 @@ namespace UAssetAPI
         {
             Guid res = value.Trim().ConvertToGUID();
             return res.ToUnsignedInts();
+        }
+
+        public static int LastNthIndexOf(this string str, string val, int n)
+        {
+            if (string.IsNullOrEmpty(str) || string.IsNullOrEmpty(val) || n <= 0) return -1;
+
+            int index = str.Length;
+            for (int i = 0; i < n; i++)
+            {
+                index = str.LastIndexOf(val, index - 1);
+                if (index == -1) return -1;
+            }
+            return index;
         }
 
         // adapted from UAssetGUI - see NOTICE.md

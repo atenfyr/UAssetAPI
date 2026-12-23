@@ -698,13 +698,15 @@ namespace UAssetAPI
                     break;
             }
 
+            var contentPartSlash = "/Content";
+            var pluginsPartSlash = "/Plugins";
             var contentPart = Path.DirectorySeparatorChar + "Content";
             var pluginsPart = Path.DirectorySeparatorChar + "Plugins";
             if (!string.IsNullOrEmpty(FilePath))
             {
                 var fixedFilePath = FilePath.FixDirectorySeparatorsForDisk();
-                var contentIndex = fixedFilePath.LastIndexOf(contentPart);
-                var pluginsIndex = fixedFilePath.LastIndexOf(pluginsPart);
+                var contentIndex = fixedFilePath.LastNthIndexOf(contentPart, 1 + FolderName?.ToString()?.AsSpan().Count(contentPartSlash) ?? 0);
+                var pluginsIndex = fixedFilePath.LastNthIndexOf(pluginsPart, 1 + FolderName?.ToString()?.AsSpan().Count(pluginsPartSlash) ?? 0);
 
                 // let's see if the current path has Content in it, then we can re-orient ourselves
                 string contentDir = null;
