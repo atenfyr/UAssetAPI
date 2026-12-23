@@ -910,6 +910,8 @@ namespace UAssetAPI
                 }
             }
 
+            int res = -1;
+            bool resSetYet = false;
             for (int i = allVals.Length - 1; i >= 0; i--)
             {
                 string val = allVals[i];
@@ -927,9 +929,13 @@ namespace UAssetAPI
                     cachedCustomVersionReflectionData[cacheKey] = attributeIntroducedVersion;
                 }
 
-                if (attributeIntroducedVersion != EngineVersion.UNKNOWN && chosenVersion >= attributeIntroducedVersion) return i;
+                if (attributeIntroducedVersion != EngineVersion.UNKNOWN && chosenVersion >= attributeIntroducedVersion)
+                {
+                    res = resSetYet ? Math.Max(res, (int)Enum.Parse(typ, val)) : (int)Enum.Parse(typ, val);
+                    resSetYet = true;
+                }
             }
-            return -1;
+            return res;
         }
 
         /// <summary>
@@ -2746,7 +2752,7 @@ namespace UAssetAPI
                         writer.Write(this.Imports[i].OuterIndex.Index);
                         writer.Write(this.Imports[i].ObjectName);
                         if (writer.Asset.ObjectVersion >= ObjectVersion.VER_UE4_NON_OUTER_PACKAGE_IMPORT
-                            && !writer.Asset.IsFilterEditorOnly)
+                            && (writer.Asset.GetCustomVersion<FUE5ReleaseStreamObjectVersion>() >= FUE5ReleaseStreamObjectVersion.AudioSectionRepeating || !writer.Asset.IsFilterEditorOnly))
                             writer.Write(this.Imports[i].PackageName);
                         if (writer.Asset.ObjectVersionUE5 >= ObjectVersionUE5.OPTIONAL_RESOURCES) writer.WriteBooleanInt(this.Imports[i].bImportOptional);
                     }

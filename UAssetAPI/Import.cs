@@ -1,3 +1,4 @@
+using UAssetAPI.CustomVersions;
 using UAssetAPI.UnrealTypes;
 
 namespace UAssetAPI
@@ -45,8 +46,9 @@ namespace UAssetAPI
             OuterIndex = new FPackageIndex(reader.ReadInt32());
             ObjectName = reader.ReadFName();
 
+            // in UE 5.8 cooked assets, PackageName now serialized, but there is no custom version or object version change for this. so we use a custom version as a proxy
             if (reader.Asset.ObjectVersion >= ObjectVersion.VER_UE4_NON_OUTER_PACKAGE_IMPORT
-                && !reader.Asset.IsFilterEditorOnly)
+                && (reader.Asset.GetCustomVersion<FUE5ReleaseStreamObjectVersion>() >= FUE5ReleaseStreamObjectVersion.AudioSectionRepeating || !reader.Asset.IsFilterEditorOnly))
                 PackageName = reader.ReadFName();
 
             if (reader.Asset.ObjectVersionUE5 >= ObjectVersionUE5.OPTIONAL_RESOURCES) bImportOptional = reader.ReadInt32() == 1;

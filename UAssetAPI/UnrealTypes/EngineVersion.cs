@@ -85,6 +85,8 @@ namespace UAssetAPI.UnrealTypes
         VER_UE5_7,
         /// <summary>5.8</summary>
         VER_UE5_8,
+        /// <summary>5.9</summary>
+        VER_UE5_9,
 
         VER_UE4_AUTOMATIC_VERSION_PLUS_ONE,
         /// <summary>The newest specified version of the Unreal Engine.</summary>

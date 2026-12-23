@@ -2,6 +2,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using UAssetAPI.CustomVersions;
 using UAssetAPI.JSON;
 using UAssetAPI.UnrealTypes;
 using UAssetAPI.Unversioned;
@@ -22,7 +23,11 @@ namespace UAssetAPI.FieldTypes
         public virtual void Read(AssetBinaryReader reader)
         {
             Name = reader.ReadFName();
-            Flags = (EObjectFlags)reader.ReadUInt32();
+            // in UE 5.8 cooked assets, Flags no longer serialized, but there is no custom version or object version change for this. so we use a custom version as a proxy
+            if (!reader.Asset.IsFilterEditorOnly || reader.Asset.GetCustomVersion<FUE5ReleaseStreamObjectVersion>() < FUE5ReleaseStreamObjectVersion.AudioSectionRepeating)
+            {
+                Flags = (EObjectFlags)reader.ReadUInt32();
+            }
 
             if (!reader.Asset.IsFilterEditorOnly && !reader.Asset.PackageFlags.HasFlag(EPackageFlags.PKG_Cooked))
             {
@@ -37,7 +42,10 @@ namespace UAssetAPI.FieldTypes
         public virtual void Write(AssetBinaryWriter writer)
         {
             writer.Write(Name);
-            writer.Write((uint)Flags);
+            if (!writer.Asset.IsFilterEditorOnly || writer.Asset.GetCustomVersion<FUE5ReleaseStreamObjectVersion>() < FUE5ReleaseStreamObjectVersion.AudioSectionRepeating)
+            {
+                writer.Write((uint)Flags);
+            }
 
             if (!writer.Asset.IsFilterEditorOnly && !writer.Asset.PackageFlags.HasFlag(EPackageFlags.PKG_Cooked))
             {
