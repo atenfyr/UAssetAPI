@@ -63,6 +63,11 @@ namespace UAssetAPI.Unversioned
         /// </summary>
         ExplicitEnumValues,
 
+        /// <summary>
+        /// Adds support for engine versioning information
+        /// </summary>
+        EngineVersioning,
+
         LatestPlusOne,
         Latest = LatestPlusOne - 1
     }
@@ -126,6 +131,15 @@ namespace UAssetAPI.Unversioned
         Utf8StrProperty,
         AnsiStrProperty,
 
+        ClassProperty,
+        MulticastInlineDelegateProperty,
+        SoftClassProperty,
+        VerseStringProperty,
+        VerseDynamicProperty,
+        VerseFunctionProperty,
+
+        CustomProperty_FD = 0xFD,
+        CustomProperty_FE = 0xFE,
         Unknown = 0xFF
     };
 
@@ -536,6 +550,11 @@ namespace UAssetAPI.Unversioned
         /// </summary>
         [JsonConverter(typeof(StringEnumConverter))]
         public UsmapVersion Version;
+
+        /// <summary>
+        /// Game engine version (usmap v5)
+        /// </summary>
+        public FEngineVersion GameEngineVersion;
 
         /// <summary>
         /// Game UE4 object version
@@ -1114,6 +1133,11 @@ namespace UAssetAPI.Unversioned
                 bool bHasVersioning = reader.ReadInt32() > 0;
                 if (bHasVersioning)
                 {
+                    if (Version >= UsmapVersion.EngineVersioning)
+                    {
+                        GameEngineVersion = new FEngineVersion(reader);
+                    }
+
                     FileVersionUE4 = (ObjectVersion)reader.ReadInt32();
                     FileVersionUE5 = (ObjectVersionUE5)reader.ReadInt32();
 

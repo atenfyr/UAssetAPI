@@ -174,6 +174,15 @@ namespace UAssetAPI
             Branch = reader.ReadFString();
         }
 
+        public FEngineVersion(UsmapBinaryReader reader)
+        {
+            Major = reader.ReadUInt16();
+            Minor = reader.ReadUInt16();
+            Patch = reader.ReadUInt16();
+            Changelist = reader.ReadUInt32();
+            Branch = reader.ReadFString();
+        }
+
         public FEngineVersion(ushort major, ushort minor, ushort patch, uint changelist, FString branch)
         {
             Major = major;

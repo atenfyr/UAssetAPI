@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using UAssetAPI.UnrealTypes;
 using UAssetAPI.Unversioned;
 
 namespace UAssetAPI
@@ -78,6 +79,26 @@ namespace UAssetAPI
                 default:
                     byte[] data = this.ReadBytes(length);
                     return Encoding.ASCII.GetString(data, 0, data.Length);
+            }
+        }
+
+        public virtual FString ReadFString()
+        {
+            int length = this.ReadInt32();
+            if (length > MainSerializer.MaxSerializedArrayLength) throw new InvalidOperationException($"Invalid FString length: {length}"); // some parsing error is obviously occurring if we have extremely large strings
+            switch (length)
+            {
+                case < 0:
+                    var len = -length * 2;
+                    Span<byte> data = len < 512 ? stackalloc byte[len] : new byte[len];
+                    BaseStream.ReadExactly(data);
+                    return new FString(Encoding.Unicode.GetString(data[..^2]), Encoding.Unicode);
+                case > 0:
+                    data = length < 512 ? stackalloc byte[length] : new byte[length];
+                    BaseStream.ReadExactly(data);
+                    return new FString(Encoding.UTF8.GetString(data[..^1]), Encoding.UTF8);
+                default:
+                    return null;
             }
         }
 
