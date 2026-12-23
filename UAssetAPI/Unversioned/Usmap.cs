@@ -1233,9 +1233,9 @@ namespace UAssetAPI.Unversioned
                     }
                 }
 
+                enumIndexMap[i] = newEnum;
                 if (!EnumMap.ContainsKey(enumName))
                 {
-                    enumIndexMap[i] = newEnum;
                     EnumMap[enumName] = newEnum;
                 }
             }
