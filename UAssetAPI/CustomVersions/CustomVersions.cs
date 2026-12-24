@@ -959,7 +959,7 @@ namespace UAssetAPI.CustomVersions
         [Introduced(EngineVersion.VER_UE5_8)]
         UAFVariableReferenceGUID,
 
-        /// <summary>Unified source color settings between img media & media io</summary>
+        /// <summary>Unified source color settings between img media and media io</summary>
         [Introduced(EngineVersion.VER_UE5_8)]
         MediaColorSettingsUnification,
 
