@@ -695,27 +695,33 @@ namespace UAssetAPI
             string mappedPathOnDisk = string.Empty;
             bool foundMappedPath = false;
 
-            string desiredPathRelativeToContent = null;
+            string[] acceptablePathsRelativeToContent = null;
             switch (pathPrefixPart)
             {
                 case "Game":
-                    desiredPathRelativeToContent = pathNoPrefix.FixDirectorySeparatorsForDisk();
+                    acceptablePathsRelativeToContent = [pathNoPrefix.FixDirectorySeparatorsForDisk()];
                     break;
                 default:
-                    // presumably a plugin
-                    desiredPathRelativeToContent = ".." + Path.DirectorySeparatorChar + "Plugins" + Path.DirectorySeparatorChar + pathPrefixPart + Path.DirectorySeparatorChar + "Content" + Path.DirectorySeparatorChar + pathNoPrefix.FixDirectorySeparatorsForDisk();
+                    // presumably a plugin or mod
+                    acceptablePathsRelativeToContent = [
+                        ".." + Path.DirectorySeparatorChar + "Plugins" + Path.DirectorySeparatorChar + pathPrefixPart + Path.DirectorySeparatorChar + "Content" + Path.DirectorySeparatorChar + pathNoPrefix.FixDirectorySeparatorsForDisk(),
+                        ".." + Path.DirectorySeparatorChar + "Mods" + Path.DirectorySeparatorChar + pathPrefixPart + Path.DirectorySeparatorChar + "Content" + Path.DirectorySeparatorChar + pathNoPrefix.FixDirectorySeparatorsForDisk()
+                    ];
                     break;
             }
 
             var contentPartSlash = "/Content";
             var pluginsPartSlash = "/Plugins";
+            var modsPartSlash = "/Mods";
             var contentPart = Path.DirectorySeparatorChar + "Content";
             var pluginsPart = Path.DirectorySeparatorChar + "Plugins";
+            var modsPart = Path.DirectorySeparatorChar + "Mods";
             if (!string.IsNullOrEmpty(FilePath))
             {
                 var fixedFilePath = FilePath.FixDirectorySeparatorsForDisk();
                 var contentIndex = fixedFilePath.LastNthIndexOf(contentPart, 1 + FolderName?.ToString()?.AsSpan().Count(contentPartSlash) ?? 0);
                 var pluginsIndex = fixedFilePath.LastNthIndexOf(pluginsPart, 1 + FolderName?.ToString()?.AsSpan().Count(pluginsPartSlash) ?? 0);
+                var modsIndex = fixedFilePath.LastNthIndexOf(modsPart, 1 + FolderName?.ToString()?.AsSpan().Count(modsPartSlash) ?? 0);
 
                 // let's see if the current path has Content in it, then we can re-orient ourselves
                 string contentDir = null;
@@ -730,10 +736,25 @@ namespace UAssetAPI
                     contentDir = fixedFilePath.Substring(0, pluginsIndex + pluginsPart.Length) + Path.DirectorySeparatorChar + ".." + Path.DirectorySeparatorChar + "Content";
                 }
 
-                if (contentDir != null)
+                // let's see if the current path has Mods in it, then we can re-orient ourselves
+                if (!foundMappedPath && modsIndex > 0)
                 {
-                    mappedPathOnDisk = Path.Combine(contentDir, desiredPathRelativeToContent);
-                    foundMappedPath = File.Exists(mappedPathOnDisk); // not worrying too much about race condition, we put a try catch later in the code
+                    contentDir = fixedFilePath.Substring(0, modsIndex + modsPart.Length) + Path.DirectorySeparatorChar + ".." + Path.DirectorySeparatorChar + "Content";
+                }
+
+                if (contentDir != null && acceptablePathsRelativeToContent != null)
+                {
+                    foreach (string desiredPathRelativeToContent in acceptablePathsRelativeToContent)
+                    {
+                        if (string.IsNullOrEmpty(desiredPathRelativeToContent)) continue;
+                        string mappedPathOnDiskTesting = Path.Combine(contentDir, desiredPathRelativeToContent);
+                        if (File.Exists(mappedPathOnDiskTesting)) // not worrying too much about race condition, we put a try catch later in the code
+                        {
+                            mappedPathOnDisk = mappedPathOnDiskTesting;
+                            foundMappedPath = true;
+                            break;
+                        }
+                    }
                 }
 
                 if (!foundMappedPath)
